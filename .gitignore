@@ -1,0 +1,6 @@
+build/
+collision_demo
+collision_demo.exe
+*.o
+ekran_*.bmp
+*.ppm
