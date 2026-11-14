@@ -21,7 +21,10 @@ ifeq ($(UNAME_S),Darwin)
     LIBS   += -L$(BREW)/lib -lglfw -lGLEW -framework OpenGL
 else ifneq (,$(findstring MINGW,$(UNAME_S)))
     TARGET := collision_demo.exe
-    LIBS   += -lglfw3 -lglew32 -lopengl32 -lgdi32 -static-libgcc -static-libstdc++
+    # libgcc, libstdc++ ve winpthread statik bağlanır: .exe yanında yalnızca
+    # glew32.dll ve glfw3.dll yeterli olur (Gezgin'den çift tıklayınca da açılır)
+    LIBS   += -lglfw3 -lglew32 -lopengl32 -lgdi32 -static-libgcc -static-libstdc++ \
+              -Wl,-Bstatic,--whole-archive -lwinpthread -Wl,--no-whole-archive,-Bdynamic
 else ifneq (,$(findstring MSYS,$(UNAME_S)))
     $(error MSYS kabuğu yerine "MSYS2 MINGW64" kabuğunu açın)
 else

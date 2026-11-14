@@ -1,26 +1,17 @@
 # Windows'ta Derleme ve Çalıştırma
 
-İki yol var. Hızlıca denemek için **Yol A**, ödevde istenen şekilde kaynaktan derlemek için **Yol B**.
+Proje Windows'ta MSYS2 (MinGW-w64) ile kaynaktan derlenir.
 
 ---
 
-## Yol A — Hazır paket (kurulum gerektirmez)
-
-1. `Windows_Hazir.zip` dosyasını bir klasöre çıkar (masaüstü olabilir).
-2. `CALISTIR.bat` dosyasına çift tıkla. Program penceresi açılır.
-3. `OZTEST.bat`: analitik çarpışma testlerini GJK ile karşılaştıran öz-testi çalıştırır.
-
-> Windows Defender "tanınmayan uygulama" uyarısı verirse **Ek bilgi → Yine de çalıştır** de.
-> `models` ve `assets` klasörleri `.exe` ile aynı yerde durmalıdır.
-
----
-
-## Yol B — MSYS2 ile kaynaktan derleme (ödevde istenen yöntem)
+## MSYS2 ile kaynaktan derleme
 
 ### 1. MSYS2 kurulumu
 1. https://www.msys2.org adresinden yükleyiciyi indir, varsayılan ayarlarla kur (`C:\msys64`).
 2. Başlat menüsünden **"MSYS2 MINGW64"** kabuğunu aç.
    (Mor simgeli **MSYS** değil, mavi simgeli **MINGW64**. Yanlış kabukta `make` uyarı verir.)
+   Not: Kurulum bitince MSYS2 kendiliğinden **UCRT64** kabuğunu açar. Aşağıdaki paketler
+   MINGW64 ortamına kurulduğu için UCRT64 kabuğunda görünmez; o pencereyi kapatıp MINGW64'ü açın.
 
 ### 2. Paketler
 ```bash
@@ -42,8 +33,9 @@ make selftest   # öz-test
 | Belirti | Çözüm |
 |---|---|
 | `make: command not found` | `pacman -S make` |
+| `g++: command not found` (paketler kurulu olduğu halde) | UCRT64 / CLANG64 kabuğu açık kalmış; **MSYS2 MINGW64** kabuğunu açın |
 | `GL/glew.h: No such file` | MINGW64 kabuğunda olduğundan emin ol; glew paketini kur |
-| `.exe` Gezgin'den açılınca "glew32.dll bulunamadı" | Programı MINGW64 kabuğundan çalıştır **veya** `C:\msys64\mingw64\bin` içindeki `glew32.dll` ve `glfw3.dll` dosyalarını `.exe`'nin yanına kopyala |
+| `.exe` Gezgin'den açılınca "glew32.dll / glfw3.dll bulunamadı" | Programı MINGW64 kabuğundan çalıştır **veya** `C:\msys64\mingw64\bin` içindeki `glew32.dll` ve `glfw3.dll` dosyalarını `.exe`'nin yanına kopyala (C++ çalışma kitaplıkları ve winpthread `.exe`'ye statik bağlandığı için başka DLL gerekmez) |
 | "models/ klasörü bulunamadı" | Programı proje klasöründen çalıştır (`make run`) |
 | Pencere açılmıyor / OpenGL hatası | Ekran kartı sürücüsünü güncelle; uzak masaüstü (RDP) üzerinden OpenGL çalışmayabilir |
 

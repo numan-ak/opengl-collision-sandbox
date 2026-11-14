@@ -6,7 +6,7 @@
 //  etrafında dönen araba; yoldaki varil ve kasaya, kaldırımda yürüyen insana
 //  çarpar. Çevrede culling'i gözlemlemek için ek nesneler bulunur.
 //
-//  OpenGL 2.1 (GLSL 1.20) + GLFW + GLEW + GLM + ufbx  (+ stb_easy_font: ekran yazısı)
+//  OpenGL 2.1 (GLSL 1.20) + GLFW + GLEW + GLM + ufbx  (+ stb_truetype: ekran yazısı, stb_easy_font: yedek)
 //
 //  Bileşenler (ödev tanımındaki adlarla):
 //    FbxModel        ufbx ile mesh yükler, VBO'ya aktarır, çizer
@@ -407,12 +407,16 @@ struct PhysObj {
         mat4 M = modelMatrix();
         return Shape{type, vec3(M * vec4(lc, 1)), glm::normalize(vec3(M * vec4(la, 0))), r, h};
     }
-    // primitifi tamamen saran küre yarıçapı (geniş faz + culling)
+    // primitifi tamamen saran küre yarıçapı (geniş faz)
     float boundRadius() const {
         if (type == PRIM_SPHERE) return r;
         if (type == PRIM_CAPSULE) return h + r;
         return std::sqrt(r * r + h * h);
     }
+    // Culling yarıçapı: hem primitifi hem modelin kendisini sarar. Primitif modelin
+    // AABB merkezinde durduğu için iki küre aynı merkezlidir; büyüğü alınır. Böylece
+    // primitiften taşan model köşeleri (ör. arabanın tavanı) ekran kenarında erken kaybolmaz.
+    float cullRadius() const { return std::max(boundRadius(), 0.5f * glm::length(model->bmax - model->bmin)); }
 
     // Primitifi modelin AABB'sinden otomatik yerleştir
     void fit(PrimType t) {
@@ -1874,7 +1878,13 @@ int main(int argc, char **argv) {
     glfwMakeContextCurrent(win);
     glfwSwapInterval(1);
     glewExperimental = GL_TRUE;
-    if (glewInit() != GLEW_OK) {
+    GLenum glewHata = glewInit();
+#ifdef GLEW_ERROR_NO_GLX_DISPLAY
+    // Wayland (GLFW 3.4+ varsayılanı): GLX olmadığı için glewInit bu kodu döndürür,
+    // ancak OpenGL fonksiyonları o noktada zaten yüklenmiştir -> güvenle yok sayılır.
+    if (glewHata == GLEW_ERROR_NO_GLX_DISPLAY) glewHata = GLEW_OK;
+#endif
+    if (glewHata != GLEW_OK) {
         fprintf(stderr, "GLEW başlatılamadı\n");
         return 1;
     }
@@ -1996,7 +2006,7 @@ int main(int argc, char **argv) {
         // 2) culling
         app.visibleCount = 0;
         for (auto &o : app.objs) {
-            o.visible = kirp.sphereVisible(o.shape().c, o.boundRadius());
+            o.visible = kirp.sphereVisible(o.shape().c, o.cullRadius());
             app.visibleCount += o.visible;
         }
 
@@ -2020,7 +2030,7 @@ int main(int argc, char **argv) {
                 } else if (sec >= 0) app.selected = sec;
             }
             app.col.update(app.objs);
-            for (auto &o : app.objs) o.visible = kirp.sphereVisible(o.shape().c, o.boundRadius());
+            for (auto &o : app.objs) o.visible = kirp.sphereVisible(o.shape().c, o.cullRadius());
         }
 
         // 3) çizim -------------------------------------------------------------
