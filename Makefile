@@ -1,4 +1,4 @@
-# Bilgisayar Grafiği Ödev I - Numan AK (B221210105)
+# Bilgisayar Grafiği Ödev I - Numan AK
 #
 #   make          -> derle
 #   make run      -> derle ve çalıştır
