@@ -1,6 +1,6 @@
 // =============================================================================
 //  Bilgisayar Grafiği - Ödev I : 3B Sahne, FBX Modeller ve Çarpışma Denetimi
-//  Numan AK - B221210105
+//  Numan AK
 //
 //  Sahne teması: kampüs içinde bir göbek (döner kavşak). Ortadaki ağacın
 //  etrafında dönen araba; yoldaki varil ve kasaya, kaldırımda yürüyen insana
